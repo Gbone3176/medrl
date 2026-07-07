@@ -1,0 +1,84 @@
+{
+  "exp_id": "grpo_llm-lora_g6_20260704",
+  "base_model": "Qwen/Qwen2-VL-2B-Instruct",
+  "method": "GRPO (MedVLM-R1 复现) — 修正版: LLM 用 LoRA + 视觉塔/merger 全参 (纠正此前 freeze_llm 全冻结的根因)",
+  "server": {
+    "host": "farm04 (10.176.60.71)",
+    "gpu": "RTX 4090 #0 (48GB)",
+    "driver": "595.58.03",
+    "note": "farm01/farm04 共享 NAS: 数据/hf_cache/conda(medrl) 均在 /mnt/nas1, 无缝衔接"
+  },
+  "code": {
+    "framework": "Qwen-VL-Series-Finetune",
+    "commit": "46528d0",
+    "launch_script": "Qwen-VL-Series-Finetune/scripts/finetune_grpo_medvlm.sh",
+    "train_entry": "src/train/train_grpo.py"
+  },
+  "data": {
+    "train": "data/medvlm_r1/train_mr500_strict.json",
+    "n_train": 500,
+    "modality": "MR",
+    "source": "HF FreedomIntelligence/Medical_Multimodal_Evaluation_Data -> filter MR -> select(range(500)); 图像取自本地 OmniMedVQA",
+    "image_folder": "datasets/VQA/OmniMedVQA/medvlm_extracted",
+    "test": "data/medvlm_r1/test_ood900.json (论文原始 900 题 OOD)"
+  },
+  "train_scheme": {
+    "lora_enable": true,
+    "vision_lora": false,
+    "freeze_llm": true,
+    "freeze_vision_tower": false,
+    "freeze_merger": false,
+    "lora_rank": 64,
+    "lora_alpha": 16,
+    "lora_dropout": 0.05,
+    "lora_namespan_exclude": "['lm_head', 'embed_tokens']",
+    "explain": "lora_enable=True + freeze_llm=True => LLM 主干冻结, 仅训练注入的 LoRA adapter(196 模块, q/k/v/o + mlp gate/up/down); 视觉塔与 merger freeze=False 且非 LoRA => 全参微调",
+    "smoke_verified": "2-step smoke PASS (farm01 GPU1): 196 LoRA 模块全在 language_model.layers, 两个 reward 正常, exit 0"
+  },
+  "hparams": {
+    "num_generations": 6,
+    "per_device_train_batch_size": 1,
+    "gradient_accumulation_steps": 6,
+    "generation_batch_size": 6,
+    "prompts_per_step": 1,
+    "learning_rate_lora": "1e-4",
+    "vision_lr": "2e-6",
+    "merger_lr": "2e-6",
+    "lr_scheduler": "cosine",
+    "warmup_ratio": 0.03,
+    "weight_decay": 0.1,
+    "max_prompt_length": 512,
+    "max_completion_length": 512,
+    "image_min_pixels": 3136,
+    "image_max_pixels": 200704,
+    "num_train_epochs": 1,
+    "deepspeed": "scripts/zero2.json",
+    "gradient_checkpointing": false,
+    "bf16": true,
+    "seed": 42,
+    "save_strategy": "steps",
+    "save_steps": 100,
+    "save_total_limit": 6,
+    "reward_funcs": ["mcq_accuracy", "medvlm_format"],
+    "use_medvlm_system_prompt": true
+  },
+  "tracking": {
+    "report_to": "none",
+    "log_file": "train.log (logging_steps=1, 含 loss/reward/kl/completion_length 等逐步 metrics)",
+    "swanlab_note": "farm04 无外网 + transformers SwanLabCallback 与 swanlab 0.8.4 API 不匹配(get_run 早于 init), 故本 run 关闭 report_to; 指标全在 train.log. 在线看板留待有网节点/后续 sync"
+  },
+  "farm04_env_adaptations": {
+    "reason": "farm04(8x4090)与 farm01 共享 NAS(数据/cache/env), 但缺少 farm01 具备的若干本地设施, 逐一适配:",
+    "conda_activate": "按名找不到 env -> 用全路径 `conda activate /mnt/.../conda/envs/medrl`",
+    "use_deepspeed": "USE_DEEPSPEED=0 -> 纯 python 单卡(2B+LoRA 单卡无需 ZeRO)",
+    "cuda_home_stub": "farm04 无 CUDA 工具链/nvcc; accelerate 检测到 deepspeed 已安装即 import, 触发 MissingCUDAException. 解法: CUDA_HOME=setup/farm04_cuda_stub(内含返回 release 12.8 的 nvcc stub), 仅供 import 期版本探测, 不参与编译",
+    "hf_offline": "HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 -> farm04 无外网, 全用本地 hf_cache",
+    "launch_env": "CUDA_VISIBLE_DEVICES=0, PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True, setsid 脱离 ssh 会话"
+  },
+  "paper_ref": {
+    "train": "600 MRI", "steps": 300, "batch_size": 2, "num_generations": 6,
+    "note": "论文 base 55.11% -> 78.22%; 官方权重在我们 900-OOD 流程上 80.3%",
+    "deviation": "本 run 用 500 MR / 1 prompt-per-step / max_pixels=200704(为训练速度); 目标是先验证'解冻LLM(LoRA)'能否把复现从 ~58% 拉向官方 ~80%"
+  },
+  "checkpoint_note": "deepspeed+HF Trainer 按 save_steps 保存 checkpoint-<step>/(含 optimizer+scheduler, 可断点续训), 落在本实验单元 checkpoints/ 下"
+}

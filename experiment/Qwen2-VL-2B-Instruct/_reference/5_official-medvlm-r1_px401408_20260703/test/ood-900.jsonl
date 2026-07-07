@@ -1,0 +1,1 @@
+{"test_set": "ood-900", "step": null, "model": "official-medvlm-r1", "image_max_pixels": 401408, "overall_acc": 80.33, "n": 900, "per_modality": {"MR": {"acc": 96.33, "format": 100.0, "n": 300}, "CT": {"acc": 72.67, "format": 100.0, "n": 300}, "XRAY": {"acc": 72.0, "format": 99.67, "n": 300}}, "source": "eval_official_ood900.json"}

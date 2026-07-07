@@ -1,0 +1,16 @@
+{
+  "exp_id": "sft_fullparam_mr600_nosys_20260706", "folder": "11_sft_fullparam_mr600_nosys_20260706",
+  "base_model": "Qwen/Qwen2-VL-2B-Instruct",
+  "method": "SFT 全参(答案-only NLL) —— 变体: 600 MRI(对齐论文正文) + 训练不用 MedVLM system prompt",
+  "vs_id9": "与 id=9 SFT 的差异仅两处: (1) 训练集 500->600 MRI; (2) use_medvlm_system_prompt True->False(system 段用默认 'You are a helpful assistant.')",
+  "server": {"host": "farm04 (10.176.60.71)", "gpus": "RTX 4090 #2 + #4", "note": "启动前先停这两卡上的防插队占卡程序(bowenguo 的 MVAA FT_llama3.1); 无外网 -> CUDA_HOME=$CONDA_PREFIX, 离线"},
+  "code": {"framework": "Qwen-VL-Series-Finetune", "commit": "46528d0", "launch_script": "scripts/finetune_sft_medvlm.sh"},
+  "data": {"train": "data/medvlm_r1/train_mr600.json", "n_train": 600, "modality": "MR", "target": "答案字母(answer-only NLL)",
+    "test": "data/medvlm_r1/test_ood900.json", "leakage": "train∩test=0"},
+  "train_scheme": {"tuning": "FULL", "lora": false, "freeze_all": false, "use_medvlm_system_prompt": false},
+  "hparams": {"learning_rate": "2e-5", "num_train_epochs": 3, "per_device_train_batch_size": 2, "gradient_accumulation_steps": 2,
+    "num_gpus": 2, "global_batch": 8, "image_min_pixels": 3136, "image_max_pixels": 401408,
+    "deepspeed": "zero3", "gradient_checkpointing": true, "use_liger_kernel": true, "attn": "flash_attention_2", "save_steps": 50, "seed": 42},
+  "tracking": {"report_to": "swanlab", "mode": "offline(farm04无网)", "swanlog_dir": "swanlog/", "log": "train.log(全量)"},
+  "post": "训练结束后 GPU2+4 不再接防插队程序(释放)"
+}

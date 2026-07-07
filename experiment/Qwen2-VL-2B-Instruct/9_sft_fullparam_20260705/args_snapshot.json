@@ -1,0 +1,43 @@
+{
+  "exp_id": "sft_fullparam_20260705",
+  "folder": "9_sft_fullparam_20260705",
+  "base_model": "Qwen/Qwen2-VL-2B-Instruct",
+  "method": "SFT baseline 复现 MedVLM-R1 论文 Table 1 的 SFT 行(标准监督微调, 答案-only NLL)",
+  "goal": "复现论文'SFT memorizes, RL generalizes': 预期 MRI 高(~94%, 过拟合)但 OOD(CT/XRAY)低甚至低于 base(XRAY~34%); 与我们 id=7 GRPO(MR90/CT68.9/XRAY70.2)对照。",
+  "paper_ref": {
+    "sft_setup": "same Qwen2-VL-2B, same training setting, 600 MRI QA pairs, 目标仅最终答案(negative log-likelihood)",
+    "paper_table1_sft": {"MRI": 94.00, "CT": 54.33, "XRAY": 34.00},
+    "paper_table1_grpo": {"MRI": 95.33, "CT": 70.33, "XRAY": 69.00},
+    "paper_table1_base": {"MRI": 61.67, "CT": 50.67, "XRAY": 53.00},
+    "source": "arXiv:2502.19634 (HTML 全文)"
+  },
+  "server": {"host": "farm01 (10.176.32.185)", "gpus": "RTX 6000 Ada #0 + #1 (2 卡)", "note": "farm04 当时 8 卡全占, 改用 farm01(同 NAS, 结果等价); farm01 有真 CUDA+外网"},
+  "code": {
+    "framework": "Qwen-VL-Series-Finetune", "commit": "46528d0",
+    "launch_script": "scripts/finetune_sft_medvlm.sh",
+    "train_entry": "src/train/train_sft.py",
+    "adapted": "sft_dataset.py 增加 use_medvlm_system_prompt 支持(镜像 grpo_dataset), 使 SFT 与 GRPO 同用 MEDVLM system prompt; train_sft.py 加 swanlab 预初始化"
+  },
+  "data": {
+    "train": "data/medvlm_r1/train_mr500_strict.json", "n_train": 500, "modality": "MR",
+    "target": "答案字母(gpt='C'), 即 answer-only NLL(对齐论文 SFT 不含推理)",
+    "image_folder": "datasets/VQA/OmniMedVQA/medvlm_extracted",
+    "test": "data/medvlm_r1/test_ood900.json (900 OOD, 与 GRPO 同一套)",
+    "deviation": "500 MR vs 论文 600 MRI(与我们 GRPO run 一致, 保持两者可比)"
+  },
+  "train_scheme": {"tuning": "FULL fine-tune (全参)", "freeze_llm": false, "freeze_vision_tower": false, "freeze_merger": false, "lora": false},
+  "hparams": {
+    "learning_rate": "2e-5(作者 open-r1 sft.py 默认; 全模型统一 lr, 不设 per-module)",
+    "num_train_epochs": 3,
+    "per_device_train_batch_size": 2, "gradient_accumulation_steps": 2, "num_gpus": 2, "global_batch": 8,
+    "image_min_pixels": 3136, "image_max_pixels": 401408,
+    "lr_scheduler": "cosine", "warmup_ratio": 0.03, "weight_decay": 0.1,
+    "deepspeed": "scripts/zero3.json", "gradient_checkpointing": true, "use_liger_kernel": true,
+    "bf16": true, "attn_implementation": "flash_attention_2",
+    "use_medvlm_system_prompt": true,
+    "save_strategy": "steps", "save_steps": 50, "seed": 42
+  },
+  "prompt_note": "与 id=7 GRPO 相同: system=MEDVLM_R1_SYSTEM_MESSAGE + user(题干+选项+Your task). 唯一变量 = 方法(SFT vs RL)+ 训练目标(答案-only vs RL reward)。test 也用同款 prompt+px401408。",
+  "hparam_decisions": "论文未列 SFT 超参; lr=2e-5 与 epoch=3 由用户拍板(lr 取作者 sft.py 默认, 3ep 为让 MRI 达过拟合水平)。",
+  "tracking": {"report_to": "swanlab", "mode": "cloud/online(farm01 有外网)", "swanlog_dir": "swanlog/", "log_file": "train.log(全量终端输出)"}
+}

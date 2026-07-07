@@ -1,0 +1,1 @@
+{"step": 1000, "model": "grpo_fullparam_faithful_20260704", "test_set": "ood-900", "pixels": "3136/401408", "use_medvlm_system_prompt": true, "accuracy": 76.33, "correct": 687, "total": 900, "extract_fail": 0, "by_modality": {"MR": {"acc": 90.0, "n": 300}, "CT": {"acc": 68.9, "n": 328}, "XRAY": {"acc": 70.2, "n": 272}}, "detail_file": "ood900_step1000.json"}

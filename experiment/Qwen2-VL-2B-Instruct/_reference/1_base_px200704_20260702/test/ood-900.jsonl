@@ -1,0 +1,1 @@
+{"test_set": "ood-900", "step": null, "model": "base", "image_max_pixels": 200704, "overall_acc": 53.89, "n": 900, "per_modality": {"MR": {"acc": 51.67, "format": 12.67, "n": 300}, "CT": {"acc": 60.0, "format": 2.33, "n": 300}, "XRAY": {"acc": 50.0, "format": 9.67, "n": 300}}, "source": "eval_base_ood900.json"}

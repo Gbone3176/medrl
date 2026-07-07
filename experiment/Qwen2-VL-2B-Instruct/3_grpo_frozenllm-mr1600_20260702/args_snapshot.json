@@ -1,0 +1,29 @@
+{
+  "note": "回填快照(此 run 早于 Harness 建立);配置据启动命令与训练日志重建。",
+  "exp_id": "grpo_frozenllm-mr1600_20260702",
+  "base_model": "Qwen/Qwen2-VL-2B-Instruct",
+  "method": "GRPO",
+  "data": {
+    "train": "data/medvlm_r1/train_mr1600.json",
+    "n_train": 1600,
+    "modality": "MR",
+    "source": "OmniMedVQA/RadImageNet (Disease Diagnosis), 本地 zip 抽取",
+    "images": "datasets/VQA/OmniMedVQA/medvlm_extracted",
+    "test": "data/medvlm_r1/test_ood900.json (900: 300 MR/CT/XRAY)"
+  },
+  "train_scheme": {
+    "freeze_llm": true, "freeze_vision_tower": false, "freeze_merger": false,
+    "lora": false,
+    "KNOWN_ISSUE": "freeze_llm=True 沿用了框架模板默认,与论文(全参训练 LLM)相悖 -> 准确率几乎未提升"
+  },
+  "hparams": {
+    "deepspeed": "zero2", "gradient_checkpointing": false,
+    "num_generations": 4, "per_device_train_batch_size": 1, "gradient_accumulation_steps": 2,
+    "learning_rate": "1e-6", "beta_kl": 0.0,
+    "max_prompt_length": 512, "max_completion_length": 512,
+    "image_min_pixels": 100352, "image_max_pixels": 200704,
+    "num_train_epochs": 1, "steps_run": 1600, "seed": 42
+  },
+  "reward_funcs": ["mcq_accuracy", "medvlm_format"],
+  "eval_note": "本 run 的 test 在 image_max_pixels=200704 下评测(见 test/ood-900.jsonl)"
+}

@@ -1,0 +1,1 @@
+{"step": null, "model": "base_Qwen2-VL-2B-Instruct", "test_set": "ood-900", "pixels": "3136/401408", "use_medvlm_system_prompt": true, "accuracy": 38.0, "correct": 342, "total": 900, "extract_fail": 10, "by_modality": {"MR": {"acc": 38.3, "n": 300}, "CT": {"acc": 39.9, "n": 328}, "XRAY": {"acc": 35.3, "n": 272}}, "detail_file": "ood900.json"}

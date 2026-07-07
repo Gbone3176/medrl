@@ -1,0 +1,18 @@
+{
+  "exp_id": "grpo_fullparam_mr600_nosys_20260706", "folder": "10_grpo_fullparam_mr600_nosys_20260706",
+  "base_model": "Qwen/Qwen2-VL-2B-Instruct",
+  "method": "GRPO 全参 —— 变体: 600 MRI(对齐论文正文) + 训练不用 MedVLM system prompt",
+  "vs_id7": "与 id=7 忠实 GRPO 的差异仅两处: (1) 训练集 500->600 MRI; (2) use_medvlm_system_prompt True->False(即 system 段用默认 'You are a helpful assistant.', 更贴作者实际训练)",
+  "server": {"host": "farm04 (10.176.60.71)", "gpus": "RTX 4090 #1 + #3", "note": "无外网/系统CUDA -> CUDA_HOME=$CONDA_PREFIX(toolkit), HF/ swanlab 离线"},
+  "code": {"framework": "Qwen-VL-Series-Finetune", "commit": "46528d0", "launch_script": "scripts/finetune_grpo_medvlm.sh"},
+  "data": {"train": "data/medvlm_r1/train_mr600.json", "n_train": 600, "modality": "MR",
+    "source": "Medical_Multimodal_Evaluation_Data(HuatuoGPT-Vision) filter MR select(range(600)); 图像 OmniMedVQA",
+    "test": "data/medvlm_r1/test_ood900.json", "leakage": "train∩test=0(已验证)"},
+  "train_scheme": {"tuning": "FULL", "lora": false, "freeze_all": false, "use_medvlm_system_prompt": false},
+  "hparams": {"num_generations": 4, "per_device_train_batch_size": 1, "gradient_accumulation_steps": 2, "num_gpus": 2,
+    "num_train_epochs": 2, "learning_rate": "1e-6", "beta_KL": 0.04, "temperature": 1.0,
+    "image_min_pixels": 3136, "image_max_pixels": 401408, "deepspeed": "zero3", "gradient_checkpointing": false,
+    "attn": "flash_attention_2", "save_steps": 50, "seed": 42, "reward_funcs": ["mcq_accuracy", "medvlm_format"]},
+  "tracking": {"report_to": "swanlab", "mode": "offline(farm04无网)", "swanlog_dir": "swanlog/", "log": "train.log(全量)"},
+  "post": "训练结束后在 GPU1+3 上接防插队占卡程序(MVAA/task2/FT_llama3.1-8b_k256_aux0p1_@gamma.py)"
+}

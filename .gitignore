@@ -1,0 +1,171 @@
+# medrl top-level gitignore
+#
+# Goal: keep code, small reform datasets, and experiment summaries syncable;
+# keep local caches, raw data, checkpoints, model weights, logs, and tracker
+# outputs out of git.
+
+###############################################################################
+# OS / editor / local agent state
+###############################################################################
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo
+
+.vscode/
+.idea/
+.claude/
+.omx/
+.git-nested-backups/
+
+###############################################################################
+# Python / notebooks / test caches
+###############################################################################
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.ipynb_checkpoints/
+.coverage
+.coverage.*
+htmlcov/
+
+###############################################################################
+# Environments and local config
+###############################################################################
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+env/
+ENV/
+conda/
+miniconda*/
+
+###############################################################################
+# Build / packaging / temporary files
+###############################################################################
+build/
+dist/
+*.egg-info/
+.eggs/
+site/
+tmp/
+temp/
+*.tmp
+*.temp
+
+###############################################################################
+# Logs and experiment trackers
+###############################################################################
+*.log
+logs/
+runs/
+tf-logs/
+wandb/
+swanlog/
+**/swanlog/
+*.swanlab
+
+###############################################################################
+# Model weights, checkpoints, and optimizer state
+###############################################################################
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.gguf
+*.tflite
+
+checkpoint*/
+checkpoints/
+**/checkpoint-*/
+**/checkpoints/
+global_step*/
+
+pytorch_model*
+model-*.safetensors
+adapter_model.safetensors
+optimizer.pt
+scheduler.pt
+rng_state*.pth
+zero_pp_rank_*
+bf16_zero_pp_rank_*
+mp_rank_*
+
+###############################################################################
+# Hugging Face / dataset caches
+###############################################################################
+.cache/
+hf_cache/
+huggingface/
+datasets/
+downloads/
+
+###############################################################################
+# Project data policy
+# Keep small reform files under data/, but guard against accidental raw assets.
+###############################################################################
+/data/**/*.jpg
+/data/**/*.jpeg
+/data/**/*.png
+/data/**/*.bmp
+/data/**/*.gif
+/data/**/*.webp
+/data/**/*.nii
+/data/**/*.nii.gz
+/data/**/*.dcm
+/data/**/*.pt
+/data/**/*.pth
+/data/**/*.safetensors
+/data/**/*.bin
+
+###############################################################################
+# Experiment policy
+# Ignore bulky experiment artifacts by default. Re-include only small metadata,
+# run scripts, and JSONL summaries that are useful for synchronization.
+###############################################################################
+/experiment/**
+!/experiment/
+!/experiment/*.md
+
+# Training experiment metadata.
+!/experiment/*/
+!/experiment/*/*/
+!/experiment/*/*/args_snapshot.json
+!/experiment/*/*/_run*.sh
+!/experiment/*/*/test/
+!/experiment/*/*/test/*.jsonl
+
+# Reference/test-only experiment metadata.
+!/experiment/*/_reference/
+!/experiment/*/_reference/*/
+!/experiment/*/_reference/*/args_snapshot.json
+!/experiment/*/_reference/*/_run*.sh
+!/experiment/*/_reference/*/test/
+!/experiment/*/_reference/*/test/*.jsonl
+
+# Archive helpers may be useful; archive logs and bulky outputs remain ignored.
+!/experiment/_archive/
+!/experiment/_archive/*.py
+
+###############################################################################
+# Setup/local machine artifacts
+###############################################################################
+/setup/*.log
+/setup/farm04_cuda_stub/
+
+###############################################################################
+# Nested git metadata
+# If medrl is initialized as a top-level repo, do not vendor nested .git dirs.
+# See final notes before committing: nested repos may need submodule or vendor
+# handling depending on the desired sync model.
+###############################################################################
+**/.git/

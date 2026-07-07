@@ -1,0 +1,106 @@
+[
+  {
+    "image": "images/mock_00_ankle056120.png",
+    "conversations": [
+      {
+        "from": "human",
+        "value": "<image>\nMock Xray question 1: which option is marked as correct for this format test?\nA) Xray mock choice A\nB) Xray mock choice B\nC) Xray mock choice C\nD) Xray mock choice D\nYour task:\n1. Think through the question step by step, enclose your reasoning process in <think>...</think> tags.\n2. Then provide the correct single-letter choice (A, B, C, D,...) inside <answer>...</answer> tags.\n3. No extra information or text outside of these tags."
+      },
+      {
+        "from": "gpt",
+        "value": "A"
+      }
+    ]
+  },
+  {
+    "image": "images/mock_01_lung067009.png",
+    "conversations": [
+      {
+        "from": "human",
+        "value": "<image>\nMock CT question 2: which option is marked as correct for this format test?\nA) CT mock choice A\nB) CT mock choice B\nC) CT mock choice C\nD) CT mock choice D\nYour task:\n1. Think through the question step by step, enclose your reasoning process in <think>...</think> tags.\n2. Then provide the correct single-letter choice (A, B, C, D,...) inside <answer>...</answer> tags.\n3. No extra information or text outside of these tags."
+      },
+      {
+        "from": "gpt",
+        "value": "B"
+      }
+    ]
+  },
+  {
+    "image": "images/mock_02_mrabd021764.png",
+    "conversations": [
+      {
+        "from": "human",
+        "value": "<image>\nMock MRI question 3: which option is marked as correct for this format test?\nA) MRI mock choice A\nB) MRI mock choice B\nC) MRI mock choice C\nD) MRI mock choice D\nYour task:\n1. Think through the question step by step, enclose your reasoning process in <think>...</think> tags.\n2. Then provide the correct single-letter choice (A, B, C, D,...) inside <answer>...</answer> tags.\n3. No extra information or text outside of these tags."
+      },
+      {
+        "from": "gpt",
+        "value": "C"
+      }
+    ]
+  },
+  {
+    "image": "images/mock_03_spine010017.png",
+    "conversations": [
+      {
+        "from": "human",
+        "value": "<image>\nMock CT question 4: which option is marked as correct for this format test?\nA) CT mock choice A\nB) CT mock choice B\nC) CT mock choice C\nD) CT mock choice D\nYour task:\n1. Think through the question step by step, enclose your reasoning process in <think>...</think> tags.\n2. Then provide the correct single-letter choice (A, B, C, D,...) inside <answer>...</answer> tags.\n3. No extra information or text outside of these tags."
+      },
+      {
+        "from": "gpt",
+        "value": "D"
+      }
+    ]
+  },
+  {
+    "image": "images/mock_04_abd-normal023599.png",
+    "conversations": [
+      {
+        "from": "human",
+        "value": "<image>\nMock CT question 5: which option is marked as correct for this format test?\nA) CT mock choice A\nB) CT mock choice B\nC) CT mock choice C\nD) CT mock choice D\nYour task:\n1. Think through the question step by step, enclose your reasoning process in <think>...</think> tags.\n2. Then provide the correct single-letter choice (A, B, C, D,...) inside <answer>...</answer> tags.\n3. No extra information or text outside of these tags."
+      },
+      {
+        "from": "gpt",
+        "value": "A"
+      }
+    ]
+  },
+  {
+    "image": "images/mock_05_brain003631.png",
+    "conversations": [
+      {
+        "from": "human",
+        "value": "<image>\nMock MRI question 6: which option is marked as correct for this format test?\nA) MRI mock choice A\nB) MRI mock choice B\nC) MRI mock choice C\nD) MRI mock choice D\nYour task:\n1. Think through the question step by step, enclose your reasoning process in <think>...</think> tags.\n2. Then provide the correct single-letter choice (A, B, C, D,...) inside <answer>...</answer> tags.\n3. No extra information or text outside of these tags."
+      },
+      {
+        "from": "gpt",
+        "value": "B"
+      }
+    ]
+  },
+  {
+    "image": "images/mock_06_foot089224.png",
+    "conversations": [
+      {
+        "from": "human",
+        "value": "<image>\nMock Xray question 7: which option is marked as correct for this format test?\nA) Xray mock choice A\nB) Xray mock choice B\nC) Xray mock choice C\nD) Xray mock choice D\nYour task:\n1. Think through the question step by step, enclose your reasoning process in <think>...</think> tags.\n2. Then provide the correct single-letter choice (A, B, C, D,...) inside <answer>...</answer> tags.\n3. No extra information or text outside of these tags."
+      },
+      {
+        "from": "gpt",
+        "value": "C"
+      }
+    ]
+  },
+  {
+    "image": "images/mock_07_knee031316.png",
+    "conversations": [
+      {
+        "from": "human",
+        "value": "<image>\nMock MRI question 8: which option is marked as correct for this format test?\nA) MRI mock choice A\nB) MRI mock choice B\nC) MRI mock choice C\nD) MRI mock choice D\nYour task:\n1. Think through the question step by step, enclose your reasoning process in <think>...</think> tags.\n2. Then provide the correct single-letter choice (A, B, C, D,...) inside <answer>...</answer> tags.\n3. No extra information or text outside of these tags."
+      },
+      {
+        "from": "gpt",
+        "value": "D"
+      }
+    ]
+  }
+]

@@ -1,0 +1,29 @@
+{
+  "note": "回填快照(此 run 早于 Harness 建立);配置据启动命令与训练日志重建。",
+  "exp_id": "grpo_frozenllm-mr500-strict_20260702",
+  "base_model": "Qwen/Qwen2-VL-2B-Instruct",
+  "method": "GRPO (严格对齐论文超参, 但仍误用 freeze_llm)",
+  "data": {
+    "train": "data/medvlm_r1/train_mr500_strict.json",
+    "n_train": 500,
+    "modality": "MR",
+    "source": "HF FreedomIntelligence/Medical_Multimodal_Evaluation_Data -> filter MR -> select(range(500)); 图像取自本地 OmniMedVQA",
+    "images": "datasets/VQA/OmniMedVQA/medvlm_extracted",
+    "test": "data/medvlm_r1/test_ood900.json (论文原始 900 题)"
+  },
+  "train_scheme": {
+    "freeze_llm": true, "freeze_vision_tower": false, "freeze_merger": false,
+    "lora": false,
+    "KNOWN_ISSUE": "freeze_llm=True 与论文/原始源码(全参训练)相悖 -> 格式部分学会但准确率几乎未升(58% vs 官方 80.3%)"
+  },
+  "hparams": {
+    "deepspeed": "zero3", "gradient_checkpointing": false,
+    "num_generations": 4, "per_device_train_batch_size": 1, "gradient_accumulation_steps": 2,
+    "learning_rate": "1e-6", "beta_kl": 0.0,
+    "max_prompt_length": 512, "max_completion_length": 512,
+    "image_min_pixels": 3136, "image_max_pixels": 401408,
+    "num_train_epochs": 2, "steps_run": 1000, "seed": 42
+  },
+  "reward_funcs": ["mcq_accuracy", "medvlm_format"],
+  "paper_ref": {"steps": 300, "batch_size": 2, "num_generations": 6, "train": "600 MRI", "note": "论文 base 55.11% -> 78.22%"}
+}

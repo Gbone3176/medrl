@@ -1,0 +1,66 @@
+{
+  "exp_id": "grpo_fullparam_faithful_20260704",
+  "base_model": "Qwen/Qwen2-VL-2B-Instruct",
+  "method": "GRPO 忠实复现 MedVLM-R1 —— 完全对齐作者 train_script.sh(全参微调, 无 LoRA)",
+  "faithful_source": "MedVLM-R1/train_script.sh + src/open-r1-multimodal/src/open_r1/grpo.py 默认 + reward 源码",
+  "server": {
+    "host": "farm04 (10.176.60.71)",
+    "gpus": "RTX 4090 #0 + #2 (2 卡, 各 48GB)",
+    "note": "farm04 与 farm01 共享 NAS; farm04 无外网/系统 CUDA -> 见 farm04 适配"
+  },
+  "code": {
+    "framework": "Qwen-VL-Series-Finetune",
+    "commit": "46528d0",
+    "launch_script": "scripts/finetune_grpo_medvlm.sh",
+    "train_entry": "src/train/train_grpo.py"
+  },
+  "data": {
+    "train": "data/medvlm_r1/train_mr500_strict.json",
+    "n_train": 500,
+    "modality": "MR",
+    "image_folder": "datasets/VQA/OmniMedVQA/medvlm_extracted",
+    "test": "data/medvlm_r1/test_ood900.json (论文原始 900 题 OOD)",
+    "deviation_note": "作者用其 MR 训练集; 论文称 600 MRI, 我们用最接近的 train_mr500_strict(500 MR). 这是唯一未能精确对齐的一项(缺作者确切 split)"
+  },
+  "train_scheme": {
+    "tuning": "FULL fine-tune (全参)",
+    "lora_enable": false, "freeze_llm": false, "freeze_vision_tower": false, "freeze_merger": false,
+    "explain": "与作者一致: 无 LoRA、不冻结任何部分, 全参数训练"
+  },
+  "hparams_ALIGNED_to_author": {
+    "deepspeed": "scripts/zero3.json (zero3, 对齐作者 local_scripts/zero3.json)",
+    "num_generations": 4,
+    "per_device_train_batch_size": 1,
+    "gradient_accumulation_steps": 2,
+    "num_train_epochs": 2,
+    "save_steps": 50,
+    "save_strategy": "steps",
+    "max_prompt_length": 512,
+    "max_completion_length": 512,
+    "image_min_pixels": 3136,
+    "image_max_pixels": 401408,
+    "learning_rate": "1e-6",
+    "beta_KL": 0.04,
+    "temperature": 1.0,
+    "gradient_checkpointing": false,
+    "bf16": true,
+    "attn_implementation": "flash_attention_2",
+    "reward_funcs": ["mcq_accuracy", "medvlm_format"],
+    "use_medvlm_system_prompt": true,
+    "seed": 42
+  },
+  "beta_caveat": "作者 train_script 未显式设 beta, 用其 trl@main 论文期(2026-02)默认 0.04; 我们 trl 0.25 默认为 0.0, 故显式设 0.04 对齐. 若结果不达 ~78%, 补跑 beta=0.0 对照.",
+  "known_deviations_vs_author": {
+    "data": "500 MR vs 论文 600 MRI",
+    "beta": "0.04 为重建的当期默认(非作者显式值)",
+    "gpu_count": "2 卡 (作者模板 GPU_NUM 例为 2)"
+  },
+  "tracking": {
+    "report_to": "swanlab",
+    "mode": "offline (farm04 无外网)",
+    "swanlog_dir": "本实验单元 swanlog/; 有网节点用 `swanlab sync <swanlog/run-*>` 补传在线看板",
+    "log_file": "train.log (logging_steps=1)"
+  },
+  "farm04_env": "CUDA_HOME=$CONDA_PREFIX(已装 cuda-toolkit 12.8, 供 zero3 编译); HF_HUB_OFFLINE=1; MASTER_PORT 自定义(29500 被他人占); 全路径 conda activate; setsid 持久",
+  "checkpoint_note": "zero3 + HF Trainer 按 save_steps=50 存 checkpoint-<step>/(含优化器·调度器分片, 可续训), 落 checkpoints/"
+}
